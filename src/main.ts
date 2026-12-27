@@ -1,6 +1,6 @@
 import "./style.css";
 import { STORES } from "./config";
-import { FEED, FLASH, THEMES, type Card } from "./data";
+import { FEED, THEMES, type Card } from "./data";
 
 const icons = import.meta.glob<string>("./icons/*.svg", {
   query: "?raw",
@@ -28,8 +28,8 @@ const card = (c: Card) => `
     </div>
   </article>`;
 
-$("#fan").innerHTML = FEED.map(card).join("");
-$("#flash-list").innerHTML = FLASH.map(card).join("");
+// The slot holds the resting pose and never moves on hover, so the card can lift without losing the pointer.
+$("#fan").innerHTML = FEED.map((c) => `<div class="slot">${card(c)}</div>`).join("");
 
 // --- Store buttons --------------------------------------------------------------------------------------------------
 document.querySelectorAll<HTMLElement>("[data-store]").forEach((el) => {
@@ -58,19 +58,6 @@ const stepObserver = new IntersectionObserver(
 );
 steps.forEach((s) => stepObserver.observe(s));
 
-// --- Flash: time left until 4 am, the end of the Flash window (moment repo, ADR 0006) ----------------------------------------------
-function tickFlash() {
-  const now = new Date();
-  const end = new Date(now);
-  end.setHours(4, 0, 0, 0);
-  if (end <= now) end.setDate(end.getDate() + 1);
-  const minutes = Math.ceil((end.getTime() - now.getTime()) / 60_000);
-  $("#flash-left").textContent =
-    `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`;
-}
-tickFlash();
-setInterval(tickFlash, 10_000);
-
 // --- Themes -----------------------------------------------------------------------------------------------------------
 const themeList = $("#themes");
 const activities = $("#activities");
@@ -88,39 +75,3 @@ themeList.addEventListener("click", (event) => {
   if (button) pickTheme(button);
 });
 pickTheme(themeList.querySelector("button")!);
-
-// --- Charter: hold to sign, as in the app -------------------------------------------------------------------------------
-const HOLD_MS = 1400;
-const hold = $<HTMLButtonElement>("#hold");
-const holdLabel = $("#hold-label");
-const holdNote = $("#hold-note");
-let holdTimer: number | undefined;
-
-function startHold() {
-  if (holdTimer !== undefined || hold.classList.contains("signed")) return;
-  hold.classList.add("holding");
-  holdNote.textContent = "Garde le doigt appuyé…";
-  holdTimer = window.setTimeout(() => {
-    holdTimer = undefined;
-    hold.classList.replace("holding", "signed");
-    holdLabel.innerHTML = icon("check");
-    holdNote.textContent = "Signée ! Tu la signeras pour de vrai dans l’app.";
-  }, HOLD_MS);
-}
-function stopHold() {
-  if (holdTimer === undefined) return;
-  clearTimeout(holdTimer);
-  holdTimer = undefined;
-  hold.classList.remove("holding");
-  holdNote.textContent = "Encore un peu : maintiens jusqu’au bout.";
-}
-hold.addEventListener("pointerdown", startHold);
-for (const type of ["pointerup", "pointerleave", "pointercancel", "blur"])
-  hold.addEventListener(type, stopHold);
-hold.addEventListener("contextmenu", (event) => event.preventDefault());
-hold.addEventListener("keydown", (event) => {
-  if (event.key !== " " && event.key !== "Enter") return;
-  event.preventDefault();
-  startHold();
-});
-hold.addEventListener("keyup", stopHold);

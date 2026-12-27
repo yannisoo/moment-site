@@ -34,7 +34,6 @@
   --blue: #a2c7e1;
   --sky: #6d9ec2;
   --wine: #7a1228;
-  --wine-deep: #580c1e;
   --gutter: max(16px, 5vw);
   --band: clamp(72px, 10vw, 144px);
 }
@@ -233,47 +232,88 @@ section > * {
   justify-content: center;
   max-width: none;
   margin: clamp(36px, 4vw, 56px) calc(var(--gutter) * -1) 0;
-  padding-bottom: 56px;
+  padding-bottom: 100px;
 }
-.fan .card {
+.slot {
+  --in: 0px;
+  position: relative;
   flex: none;
   width: var(--w);
   margin-inline: calc(var(--w) * -0.075);
   transform: translateY(var(--y)) rotate(var(--r));
   transform-origin: 50% 100%;
-  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
   animation: deal 0.8s cubic-bezier(0.32, 0.72, 0, 1) backwards;
 }
-.fan .card:nth-child(1) {
+.slot:nth-child(1) {
   --r: -10deg;
   --y: 64px;
+  --in: 48px;
 }
-.fan .card:nth-child(2) {
+.slot:nth-child(2) {
   --r: -5deg;
   --y: 18px;
   z-index: 1;
 }
-.fan .card:nth-child(3) {
+.slot:nth-child(3) {
   --r: 0deg;
   --y: 0px;
   z-index: 2;
 }
-.fan .card:nth-child(4) {
+.slot:nth-child(4) {
   --r: 5deg;
   --y: 18px;
   z-index: 1;
 }
-.fan .card:nth-child(5) {
+.slot:nth-child(5) {
   --r: 10deg;
   --y: 64px;
-}
-.fan .card:hover {
-  transform: translateY(calc(var(--y) - 18px)) rotate(var(--r));
+  --in: -48px;
 }
 @keyframes deal {
   from {
     transform: translateY(140px) rotate(0deg);
   }
+}
+
+/* Hover: the card straightens and comes forward, its neighbours step aside and dim. */
+.slot .card {
+  position: relative;
+  transform-origin: 50% 100%;
+  transition:
+    transform 0.55s cubic-bezier(0.25, 1.35, 0.4, 1),
+    border-color 0.3s;
+}
+.slot .card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+.slot img {
+  transition: transform 0.9s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.slot:hover {
+  z-index: 3;
+}
+.slot:hover .card {
+  border-color: var(--blue);
+  transform: rotate(calc(var(--r) * -1)) translate(var(--in), -22px) scale(1.07);
+}
+.slot:hover img {
+  transform: scale(1.08);
+}
+.slot:has(~ .slot:hover) .card {
+  transform: translateX(-26px) rotate(-2deg);
+}
+.slot:hover ~ .slot .card {
+  transform: translateX(26px) rotate(2deg);
+}
+.fan:has(.slot:hover) .slot:not(:hover) .card::after {
+  opacity: 0.45;
 }
 
 /* Moment card, as in the feed */
@@ -290,6 +330,7 @@ section > * {
 .card-photo {
   position: relative;
   aspect-ratio: 1;
+  overflow: hidden;
 }
 .card-photo img {
   position: absolute;
@@ -638,63 +679,6 @@ section > * {
   }
 }
 
-/* Flash */
-.flash {
-  background: linear-gradient(90deg, var(--wine), var(--wine-deep));
-}
-.flash-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: end;
-  gap: 32px 64px;
-}
-.flash-head > div {
-  flex: 1 1 480px;
-}
-.flash-head div p {
-  max-width: 36em;
-  margin-top: 20px;
-  font-size: 18px;
-}
-.left {
-  font-weight: 700;
-}
-.left strong {
-  display: block;
-  font:
-    400 clamp(56px, 8vw, 104px)/1 Bonnie,
-    sans-serif;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.flash-list {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(250px, 1fr);
-  gap: 16px;
-  margin-top: 48px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.flash-list .card {
-  scroll-snap-align: start;
-  box-shadow: none;
-  border-color: transparent;
-}
-.flash-list .glass {
-  background: var(--wine);
-  border-color: transparent;
-}
-.flash-list .card-meta span:last-child,
-.flash-list .card-host b {
-  color: #caa0a2;
-}
-.flash-list .avatar {
-  border-color: #caa0a2;
-}
-
 /* Passions */
 .passions {
   background: var(--blue);
@@ -761,78 +745,59 @@ section > * {
 }
 .rules {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: 36px 40px;
-  margin-top: 64px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: clamp(40px, 5vw, 64px);
 }
-.rules p {
-  margin-top: 10px;
-  color: var(--soft);
-  font-size: 16px;
+.rules li {
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(280px, 30vw, 380px);
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 30px;
 }
-.sign {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  margin-top: 72px;
-  text-align: center;
+.rules li:nth-child(1) {
+  background: var(--cream);
+  color: var(--ink);
 }
-#hold {
-  position: relative;
-  width: 148px;
-  height: 148px;
-  border: 0;
-  border-radius: 50%;
+.rules li:nth-child(2) {
+  background: var(--wine);
+}
+.rules li:nth-child(3) {
   background: var(--cocoa);
-  color: var(--cream);
-  font:
-    800 16px Jakarta,
-    sans-serif;
-  cursor: pointer;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  transition:
-    background 0.2s,
-    color 0.2s,
-    scale 0.2s;
 }
-#hold > svg {
-  position: absolute;
-  inset: 0;
-  rotate: -90deg;
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 7;
-}
-#hold .ring {
-  stroke: var(--blue);
-  stroke-linecap: round;
-  stroke-dasharray: 100 200;
-  stroke-dashoffset: 101;
-  opacity: 0;
-  transition: stroke-dashoffset 0.25s;
-}
-#hold.holding {
-  scale: 0.96;
-}
-#hold.holding .ring {
-  opacity: 1;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.4s linear;
-}
-#hold.signed {
+.rules li:nth-child(4) {
   background: var(--blue);
   color: var(--ink);
 }
-#hold-label {
-  display: grid;
-  place-items: center;
+.rules [data-icon] {
+  margin-bottom: auto;
 }
-#hold-label svg {
-  width: 56px;
-  height: 56px;
+.rules [data-icon] svg {
+  width: clamp(56px, 7vw, 92px);
+  height: auto;
+  margin-left: -6px;
+}
+.rules h3 {
+  margin-top: 32px;
+  font:
+    400 clamp(32px, 4vw, 54px)/1 Bonnie,
+    "Arial Black",
+    sans-serif;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.rules p {
+  max-width: 30em;
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  .rules {
+    grid-template-columns: 1fr;
+  }
+  .rules li {
+    min-height: 250px;
+  }
 }
 
 /* Questions */
@@ -934,8 +899,8 @@ footer p {
   .fan {
     --w: 230px;
   }
-  .fan .card:nth-child(1),
-  .fan .card:nth-child(5) {
+  .slot:nth-child(1),
+  .slot:nth-child(5) {
     display: none;
   }
 }
@@ -943,15 +908,12 @@ footer p {
   html {
     scroll-behavior: auto;
   }
-  .fan .card {
+  .slot {
     animation: none;
   }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-  }
-  #hold.holding .ring {
-    transition-duration: 1.4s !important;
   }
 }

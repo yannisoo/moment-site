@@ -62,45 +62,6 @@ export const FEED: Card[] = [
   },
 ];
 
-export const FLASH: Card[] = [
-  {
-    title: "Bubble tea en terrasse",
-    image: photo("1558857563-b371033873b8"),
-    when: "Dans 20 min",
-    place: "Paris 4e",
-    spots: "2 places libres",
-    theme: "Food",
-    host: "Mina",
-  },
-  {
-    title: "Footing 6 km sur les quais",
-    image: photo("1476480862126-209bfaa8edc8"),
-    when: "Dans 1 h",
-    place: "Paris 6e",
-    spots: "3 places libres",
-    theme: "Sport",
-    host: "Thomas",
-  },
-  {
-    title: "Une place de ciné en rab",
-    image: photo("1489599849927-2ee91cede3ba"),
-    when: "Dans 1 h 30",
-    place: "Paris 12e",
-    spots: "1 place libre",
-    theme: "Culture",
-    host: "Romain",
-  },
-  {
-    title: "Karaoké, chanter faux accepté",
-    image: photo("1511671782779-c97d3d27a1d4"),
-    when: "Dans 2 h",
-    place: "Paris 11e",
-    spots: "4 places libres",
-    theme: "Fête",
-    host: "Chloé",
-  },
-];
-
 export const THEMES: Record<string, string[]> = {
   Sport: ["Escalade", "Running", "Randonnée", "Padel", "Yoga", "Surf", "Roller"],
   Food: ["Brunch", "Street food et ramen", "Café de spécialité", "Cuisine ensemble", "Bubble tea"],
