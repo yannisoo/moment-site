@@ -667,7 +667,7 @@ section > * {
     grid-column: 2;
     grid-row: 1 / span 3;
     position: sticky;
-    top: max(84px, calc(50vh - 320px));
+    top: max(80px, calc(50vh - 294px)); /* centred below the nav, like the snapped step */
     align-self: start;
     justify-self: start;
     opacity: 0;
@@ -904,8 +904,37 @@ footer p {
     display: none;
   }
 }
+/* Scroll snapping: scrolling settles on the nearest section, or on the phone step being read.
+   "proximity", not "mandatory": sections taller than the screen must stay readable. */
+html {
+  scroll-snap-type: y proximity;
+}
+section,
+.step,
+.rules {
+  scroll-snap-align: start;
+}
+.rules {
+  scroll-margin-top: 16px;
+}
+.step {
+  scroll-margin-top: 24px;
+}
+.faq {
+  scroll-margin-top: 48px;
+}
+footer {
+  scroll-snap-align: end;
+}
+@media (min-width: 860px) {
+  .step {
+    scroll-snap-align: center;
+    scroll-margin-top: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
+    scroll-snap-type: none;
     scroll-behavior: auto;
   }
   .slot {
