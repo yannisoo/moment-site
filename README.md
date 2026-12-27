@@ -3,6 +3,8 @@
 The public presentation page for Moment. One static page in French, built with Vite and TypeScript, no UI framework.
 The app lives in the separate `moment` repository.
 
+Live at https://moment-site-iota.vercel.app. Vercel deploys every push to `main`.
+
 ## Commands
 
 ```bash
