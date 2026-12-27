@@ -22,9 +22,13 @@ pnpm build    # type-checks, then writes dist/
 The design tokens, copy and charter were copied from the app on 2026-12-28. Nothing syncs them: when the app changes,
 update them here by hand.
 
-## Before going live
+## Fonts
 
-- Bonnie is a commercial font: check that the licence covers web use. Keep this repository private.
+Bonnie is a commercial font, licensed to Moment. Buy your own licence to use it elsewhere. Plus Jakarta Sans is under
+the SIL Open Font License.
+
+## Still to do
+
 - Photos load from Unsplash. Replace them or host them here.
 - Add the legal notice, terms and privacy pages.
-- Choose the domain and hosting, and decide on an English version.
+- Choose the domain, and decide on an English version.
